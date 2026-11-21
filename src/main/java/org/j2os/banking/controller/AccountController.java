@@ -1,6 +1,7 @@
 package org.j2os.banking.controller;
 
 import org.j2os.banking.dto.AccountResponse;
+import org.j2os.banking.mapper.AccountMapper;
 import org.j2os.banking.model.Account;
 import org.j2os.banking.service.AccountService;
 import org.springframework.http.ResponseEntity;
@@ -14,21 +15,19 @@ import org.springframework.web.bind.annotation.RestController;
 public class AccountController {
 
     private final AccountService accountService;
+    private final AccountMapper accountMapper;
 
-    public AccountController(AccountService accountService) {
+    public AccountController(AccountService accountService, AccountMapper accountMapper) {
         this.accountService = accountService;
+        this.accountMapper = accountMapper;
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<AccountResponse> getAccount(
             @PathVariable Long id) {
 
-        System.out.println("test for unit Test");
         Account account = accountService.getAccountById(id);
-        AccountResponse response = new AccountResponse(
-                account.getId(),
-                account.getAccountNumber(),
-                account.getBalance());
+        AccountResponse response = accountMapper.toResponse(account);
 
         return ResponseEntity.ok(response);
     }
