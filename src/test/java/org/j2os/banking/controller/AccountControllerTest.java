@@ -1,6 +1,7 @@
 package org.j2os.banking.controller;
 
 
+import org.j2os.banking.dto.CreateAccountRequest;
 import org.j2os.banking.exception.AccountNotFoundException;
 import org.j2os.banking.mapper.AccountMapper;
 import org.j2os.banking.model.Account;
@@ -15,7 +16,9 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -74,5 +77,33 @@ public class AccountControllerTest {
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.message").value("Account not found"))
                 .andExpect(jsonPath("$.path").value("/api/accounts/999"));
+    }
+
+    @Test
+    void shouldCreateAccountSuccessfully() throws Exception {
+
+        Account account = new Account(
+                2L,
+                "AT987654321",
+                new BigDecimal("500.00")
+        );
+
+        when(accountService.createAccount(any(CreateAccountRequest.class)))
+                .thenReturn(account);
+
+        mockMvc.perform(post("/api/accounts")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                {
+                    "accountNumber": "AT987654321",
+                    "balance": 500.00
+                }
+                """))
+                .andExpect(status().isCreated())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(2))
+                .andExpect(jsonPath("$.accountNumber").value("AT987654321"))
+                .andExpect(jsonPath("$.balance").value(500.00));
+
     }
 }

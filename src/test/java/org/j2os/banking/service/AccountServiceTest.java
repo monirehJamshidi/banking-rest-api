@@ -1,5 +1,6 @@
 package org.j2os.banking.service;
 
+import org.j2os.banking.dto.CreateAccountRequest;
 import org.j2os.banking.exception.AccountNotFoundException;
 import org.j2os.banking.model.Account;
 import org.j2os.banking.repository.AccountRepository;
@@ -8,6 +9,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.ArgumentCaptor;
 
 import java.math.BigDecimal;
 import java.util.Optional;
@@ -60,5 +62,40 @@ public class AccountServiceTest {
         verify(accountRepository).findById(accountId);
         verifyNoMoreInteractions(accountRepository);
 
+    }
+
+    @Test
+    void shouldCreateAccountSuccessfully() {
+
+        CreateAccountRequest request = new CreateAccountRequest(
+                "AT987654321",
+                new BigDecimal("500.00")
+        );
+
+        Account savedAccount = new Account(
+                2L,
+                "AT987654321",
+                new BigDecimal("500.00")
+        );
+
+        when(accountRepository.save(any(Account.class)))
+                .thenReturn(savedAccount);
+
+        Account actualAccount = accountService.createAccount(request);
+
+        ArgumentCaptor<Account> accountCaptor =
+                ArgumentCaptor.forClass(Account.class);
+
+        assertEquals(2L, actualAccount.getId());
+        assertEquals("AT987654321", actualAccount.getAccountNumber());
+        assertEquals(new BigDecimal("500.00"), actualAccount.getBalance());
+
+        verify(accountRepository).save(accountCaptor.capture());
+
+        Account capturedAccount = accountCaptor.getValue();
+
+        assertEquals(null, capturedAccount.getId());
+        assertEquals("AT987654321", capturedAccount.getAccountNumber());
+        assertEquals(new BigDecimal("500.00"), capturedAccount.getBalance());
     }
 }
