@@ -3,11 +3,19 @@ package org.j2os.banking.dto;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.DecimalMin;
+
 import java.math.BigDecimal;
 
 public class CreateAccountRequest {
 
+    @NotBlank
     private final String accountNumber;
+
+    @NotNull
+    @DecimalMin("0.00")
     private final BigDecimal balance;
 
     @JsonCreator

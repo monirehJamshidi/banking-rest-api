@@ -1,6 +1,7 @@
 package org.j2os.banking.dto;
 
 import java.time.Instant;
+import java.util.List;
 
 public class ApiErrorResponse {
 
@@ -9,13 +10,15 @@ public class ApiErrorResponse {
     private final String error;
     private final String message;
     private final String path;
+    private final List<FieldValidationError> validationErrors;
 
-    public ApiErrorResponse(Instant timestamp, int status, String error, String message, String path) {
+    public ApiErrorResponse(Instant timestamp, int status, String error, String message, String path, List<FieldValidationError> validationErrors) {
         this.timestamp = timestamp;
         this.status = status;
         this.error = error;
         this.message = message;
         this.path = path;
+        this.validationErrors = validationErrors;
     }
 
     public Instant getTimestamp() {
@@ -36,5 +39,9 @@ public class ApiErrorResponse {
 
     public String getPath() {
         return path;
+    }
+
+    public List<FieldValidationError> getValidationErrors() {
+        return validationErrors;
     }
 }

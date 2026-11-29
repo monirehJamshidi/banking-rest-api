@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/accounts")
@@ -34,7 +35,7 @@ public class AccountController {
 
     @PostMapping
     public ResponseEntity<AccountResponse> addAccount(
-            @RequestBody CreateAccountRequest request
+            @Valid @RequestBody CreateAccountRequest request
     ) {
         Account account = accountService.createAccount(request);
         AccountResponse response = accountMapper.toResponse(account);

@@ -17,12 +17,13 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.math.BigDecimal;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 
 @WebMvcTest(AccountController.class)
 @Import(AccountMapper.class)
@@ -105,5 +106,96 @@ public class AccountControllerTest {
                 .andExpect(jsonPath("$.accountNumber").value("AT987654321"))
                 .andExpect(jsonPath("$.balance").value(500.00));
 
+    }
+
+    @Test
+    void shouldReturn400WhenRequestIsInvalid() throws Exception {
+
+        mockMvc.perform(post("/api/accounts")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                {
+                    "accountNumber": "",
+                    "balance": -500.00
+                }
+                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("Validation failed"))
+                .andExpect(jsonPath("$.path").value("/api/accounts"))
+                .andExpect(jsonPath("$.validationErrors.length()").value(2))
+                .andExpect(jsonPath("$.validationErrors[*].field",
+                        containsInAnyOrder("accountNumber", "balance")));
+
+        verifyNoInteractions(accountService);
+    }
+
+    @Test
+    void shouldReturn400WhenBalanceIsNull() throws Exception {
+
+        mockMvc.perform(post("/api/accounts")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                {
+                    "accountNumber": "AT987654321",
+                    "balance": null
+                }
+                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.validationErrors.length()").value(1))
+                .andExpect(jsonPath("$.validationErrors[0].field").value("balance"));
+
+        verifyNoInteractions(accountService);
+    }
+
+    @Test
+    void shouldReturnSuccessWhenBalanceIsZero() throws Exception {
+
+        Account account = new Account(
+                2L,
+                "AT987654321",
+                new BigDecimal("0.00")
+        );
+
+        when(accountService.createAccount(any(CreateAccountRequest.class)))
+                .thenReturn(account);
+
+        mockMvc.perform(post("/api/accounts")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                {
+                    "accountNumber": "AT987654321",
+                    "balance": 0.00
+                }
+                """))
+                .andExpect(status().isCreated())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(2))
+                .andExpect(jsonPath("$.accountNumber").value("AT987654321"))
+                .andExpect(jsonPath("$.balance").value(0.00));
+
+
+        verify(accountService).createAccount(any(CreateAccountRequest.class));
+    }
+
+    @Test
+    void shouldReturn400WhenAccountNumberContainsOnlyWhitespace() throws Exception {
+
+        mockMvc.perform(post("/api/accounts")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                {
+                    "accountNumber": "   ",
+                    "balance": 500.00
+                }
+                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.validationErrors.length()").value(1))
+                .andExpect(jsonPath("$.validationErrors[0].field").value("accountNumber"));
+
+        verifyNoInteractions(accountService);
     }
 }
