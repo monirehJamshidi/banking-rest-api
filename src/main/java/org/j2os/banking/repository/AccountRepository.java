@@ -9,4 +9,6 @@ public interface AccountRepository {
     Optional<Account> findById(Long id);
 
     Account save(Account account);
+
+    boolean existsByAccountNumber(String accountNumber);
 }

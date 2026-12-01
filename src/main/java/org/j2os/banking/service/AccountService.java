@@ -3,6 +3,7 @@ package org.j2os.banking.service;
 
 import org.j2os.banking.dto.CreateAccountRequest;
 import org.j2os.banking.exception.AccountNotFoundException;
+import org.j2os.banking.exception.DuplicateAccountNumberException;
 import org.j2os.banking.model.Account;
 import org.j2os.banking.repository.AccountRepository;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,10 @@ public class AccountService {
     }
 
     public Account createAccount(CreateAccountRequest request) {
+
+        boolean isExistAcc = accountRepository.existsByAccountNumber(request.getAccountNumber());
+        if (isExistAcc)
+            throw  new DuplicateAccountNumberException("Duplicate AccountNumber exist!");
 
         Account account = new Account(
                 null,

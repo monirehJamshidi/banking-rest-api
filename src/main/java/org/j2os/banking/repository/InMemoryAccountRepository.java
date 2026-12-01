@@ -32,4 +32,12 @@ public class InMemoryAccountRepository implements AccountRepository{
 
         return accounts.get(keyId);
     }
+
+    @Override
+    public boolean existsByAccountNumber(String accountNumber) {
+        return accounts.values().stream()
+                .anyMatch(account -> accountNumber.equals(account.getAccountNumber()));
+    }
+
+
 }

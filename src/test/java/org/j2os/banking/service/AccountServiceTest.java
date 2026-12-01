@@ -2,6 +2,7 @@ package org.j2os.banking.service;
 
 import org.j2os.banking.dto.CreateAccountRequest;
 import org.j2os.banking.exception.AccountNotFoundException;
+import org.j2os.banking.exception.DuplicateAccountNumberException;
 import org.j2os.banking.model.Account;
 import org.j2os.banking.repository.AccountRepository;
 import org.junit.jupiter.api.Test;
@@ -97,5 +98,27 @@ public class AccountServiceTest {
         assertEquals(null, capturedAccount.getId());
         assertEquals("AT987654321", capturedAccount.getAccountNumber());
         assertEquals(new BigDecimal("500.00"), capturedAccount.getBalance());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenAccountNumberAlreadyExists() {
+
+        CreateAccountRequest request = new CreateAccountRequest(
+                "AT987654321",
+                new BigDecimal("500.00")
+        );
+
+        when(accountRepository.existsByAccountNumber(request.getAccountNumber()))
+                .thenReturn(true);
+
+        DuplicateAccountNumberException exception =assertThrows(
+                DuplicateAccountNumberException.class,
+                () ->accountService.createAccount(request)
+        );
+
+        assertEquals("Duplicate AccountNumber exist!", exception.getMessage());
+
+        verify(accountRepository).existsByAccountNumber(request.getAccountNumber());
+        verify(accountRepository, never()).save(any(Account.class));
     }
 }

@@ -3,6 +3,7 @@ package org.j2os.banking.controller;
 
 import org.j2os.banking.dto.CreateAccountRequest;
 import org.j2os.banking.exception.AccountNotFoundException;
+import org.j2os.banking.exception.DuplicateAccountNumberException;
 import org.j2os.banking.mapper.AccountMapper;
 import org.j2os.banking.model.Account;
 import org.j2os.banking.service.AccountService;
@@ -197,5 +198,27 @@ public class AccountControllerTest {
                 .andExpect(jsonPath("$.validationErrors[0].field").value("accountNumber"));
 
         verifyNoInteractions(accountService);
+    }
+
+    @Test
+    void shouldReturn409WhenAccountNumberAlreadyExists() throws Exception {
+
+        when(accountService.createAccount(any(CreateAccountRequest.class)))
+                .thenThrow(new DuplicateAccountNumberException(
+                        "Duplicate AccountNumber exist!"
+                ));
+
+        mockMvc.perform(post("/api/accounts")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                {
+                    "accountNumber": "AT987654321",
+                    "balance": 500.00
+                }
+                """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.message").value("Duplicate AccountNumber exist!"))
+                .andExpect(jsonPath("$.path").value("/api/accounts"));
     }
 }
